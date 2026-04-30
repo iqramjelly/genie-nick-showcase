@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JellyGenie — Your Wish Is My Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #FFD700;
+      --gold-light: #FFE866;
+      --gold-dim: #C9A227;
+      --teal: #00E5C8;
+      --teal-dim: #00B8A0;
+      --purple-deep: #0A0515;
+      --purple-mid: #120B2E;
+      --purple-card: #1A1240;
+      --purple-border: #2E1F6E;
+      --ruby: #FF4D8D;
+      --sapphire: #4D9EFF;
+      --smoke: rgba(255,215,0,0.06);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--purple-deep);
+      color: #E8DFD0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── STARS ── */
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(80,30,180,0.4) 0%, transparent 70%);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: pulse-glow 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse-glow {
+      from { opacity: 0.6; transform: translate(-50%, -50%) scale(0.95); }
+      to   { opacity: 1;   transform: translate(-50%, -50%) scale(1.05); }
+    }
+
+    /* ── LAMP ── */
+    .lamp-container {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 2rem;
+    }
+
+    .lamp-svg {
+      width: 160px;
+      height: 160px;
+      filter: drop-shadow(0 0 24px rgba(255,215,0,0.6));
+      animation: lamp-sway 6s ease-in-out infinite;
+      transform-origin: center top;
+    }
+
+    @keyframes lamp-sway {
+      0%, 100% { transform: rotate(-3deg); }
+      50%       { transform: rotate(3deg); }
+    }
+
+    .smoke {
+      position: absolute;
+      bottom: 110px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+    }
+
+    .smoke span {
+      width: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(180,120,255,0.8), transparent);
+      animation: rise var(--d, 2s) ease-in-out infinite var(--delay, 0s);
+      opacity: 0;
+    }
+
+    .smoke span:nth-child(1) { --d: 2.2s; --delay: 0s;    height: 40px; }
+    .smoke span:nth-child(2) { --d: 2.6s; --delay: 0.4s;  height: 55px; width: 11px; }
+    .smoke span:nth-child(3) { --d: 2s;   --delay: 0.8s;  height: 35px; }
+
+    @keyframes rise {
+      0%   { opacity: 0;   transform: translateY(0) scale(0.5); }
+      40%  { opacity: 0.7; }
+      100% { opacity: 0;   transform: translateY(-70px) scale(2.5); }
+    }
+
+    .hero-eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: clamp(2.8rem, 8vw, 6rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #FFE866 0%, #FFD700 40%, #C9A227 70%, #FFD700 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+      filter: drop-shadow(0 0 40px rgba(255,215,0,0.3));
+    }
+
+    .hero-subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1rem, 3vw, 1.6rem);
+      color: var(--teal);
+      letter-spacing: 0.12em;
+      margin-bottom: 1.8rem;
+    }
+
+    .hero-desc {
+      max-width: 620px;
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: rgba(232,223,208,0.75);
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.9rem 2.2rem;
+      background: linear-gradient(135deg, #FFD700, #C9A227);
+      color: #0A0515;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.1em;
+      border-radius: 50px;
+      text-decoration: none;
+      box-shadow: 0 0 30px rgba(255,215,0,0.35);
+      transition: all 0.3s;
+    }
+
+    .hero-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(255,215,0,0.55);
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      color: rgba(255,215,0,0.4);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(8px); }
+    }
+
+    /* ── HOW IT WORKS ── */
+    .section {
+      position: relative;
+      z-index: 1;
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--teal);
+      text-align: center;
+      margin-bottom: 0.8rem;
+    }
+
+    .section-title {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(135deg, #FFE866, #FFD700, #C9A227);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+    }
+
+    .section-body {
+      text-align: center;
+      color: rgba(232,223,208,0.65);
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto 4rem;
+      line-height: 1.8;
+    }
+
+    /* ── HOW IT WORKS STEPS ── */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .step {
+      background: linear-gradient(135deg, rgba(26,18,64,0.9), rgba(18,11,46,0.95));
+      border: 1px solid rgba(255,215,0,0.12);
+      border-radius: 20px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      position: relative;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .step:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(100,50,200,0.25);
+    }
+
+    .step-num {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFD700, #C9A227);
+      color: #0A0515;
+      font-family: 'Cinzel Decorative', cursive;
+      font-weight: 900;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.2rem;
+      box-shadow: 0 0 20px rgba(255,215,0,0.3);
+    }
+
+    .step h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+      letter-spacing: 0.05em;
+    }
+
+    .step p {
+      font-size: 0.9rem;
+      color: rgba(232,223,208,0.65);
+      line-height: 1.7;
+    }
+
+    /* ── DIVIDER ── */
+    .magic-divider {
+      text-align: center;
+      padding: 1rem 0;
+      z-index: 1;
+      position: relative;
+    }
+
+    .magic-divider::before, .magic-divider::after {
+      content: '';
+      display: inline-block;
+      width: 100px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,215,0,0.3), transparent);
+      vertical-align: middle;
+      margin: 0 1rem;
+    }
+
+    .magic-divider span {
+      color: var(--gold);
+      font-size: 1.4rem;
+    }
+
+    /* ── CAPABILITIES GRID ── */
+    .caps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .cap-card {
+      background: linear-gradient(135deg, rgba(26,18,64,0.9) 0%, rgba(15,8,38,0.95) 100%);
+      border: 1px solid rgba(255,215,0,0.08);
+      border-radius: 20px;
+      padding: 1.8rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.35s, box-shadow 0.35s, border-color 0.35s;
+      cursor: default;
+    }
+
+    .cap-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      opacity: 0;
+      transition: opacity 0.35s;
+      background: var(--card-glow, radial-gradient(circle at top left, rgba(255,215,0,0.06), transparent 60%));
+    }
+
+    .cap-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255,215,0,0.25);
+      box-shadow: 0 24px 60px rgba(80,20,180,0.3), 0 0 0 1px rgba(255,215,0,0.1);
+    }
+
+    .cap-card:hover::before { opacity: 1; }
+
+    .cap-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 1.2rem;
+      position: relative;
+    }
+
+    .cap-tag {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 50px;
+      font-weight: 600;
+    }
+
+    .tag-live    { background: rgba(0,229,200,0.12); color: var(--teal); border: 1px solid rgba(0,229,200,0.2); }
+    .tag-magic   { background: rgba(255,215,0,0.10); color: var(--gold); border: 1px solid rgba(255,215,0,0.2); }
+    .tag-power   { background: rgba(255,77,141,0.10); color: var(--ruby); border: 1px solid rgba(255,77,141,0.2); }
+
+    .cap-card h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #F0E6CC;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.04em;
+    }
+
+    .cap-card p {
+      font-size: 0.88rem;
+      color: rgba(232,223,208,0.6);
+      line-height: 1.75;
+      margin-bottom: 1rem;
+    }
+
+    .example-wish {
+      background: rgba(255,215,0,0.05);
+      border-left: 2px solid rgba(255,215,0,0.25);
+      padding: 0.6rem 0.9rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.8rem;
+      color: rgba(255,220,100,0.75);
+      font-style: italic;
+    }
+
+    .example-wish::before {
+      content: '🧞 "';
+    }
+
+    .example-wish::after {
+      content: '"';
+    }
+
+    /* ── WISH EXAMPLES CAROUSEL ── */
+    .wishes-section {
+      background: linear-gradient(180deg, transparent, rgba(30,10,80,0.4), transparent);
+      padding: 6rem 2rem;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .wishes-track {
+      display: flex;
+      gap: 1.5rem;
+      animation: scroll-left 40s linear infinite;
+      width: max-content;
+    }
+
+    .wishes-track:hover { animation-play-state: paused; }
+
+    @keyframes scroll-left {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    .wish-pill {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(26,18,64,0.95), rgba(20,12,50,0.98));
+      border: 1px solid rgba(255,215,0,0.15);
+      border-radius: 50px;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.88rem;
+      color: rgba(232,223,208,0.8);
+      white-space: nowrap;
+    }
+
+    .wish-pill .genie-icon { color: var(--gold); margin-right: 0.4rem; }
+
+    /* ── STATS ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 2rem;
+      padding: 4rem 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 3rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #FFE866, #FFD700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: rgba(232,223,208,0.55);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 4rem 2rem 3rem;
+      border-top: 1px solid rgba(255,215,0,0.06);
+    }
+
+    footer .footer-logo {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 1.8rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #FFE866, #C9A227);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    footer p {
+      font-size: 0.85rem;
+      color: rgba(232,223,208,0.35);
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-note {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,215,0,0.3);
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 640px) {
+      .caps-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="hero">
+  <div class="hero-glow"></div>
+
+  <div class="lamp-container">
+    <div class="smoke">
+      <span></span><span></span><span></span>
+    </div>
+    <svg class="lamp-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- lamp body -->
+      <ellipse cx="100" cy="130" rx="70" ry="30" fill="url(#bodyGrad)" />
+      <path d="M30 130 Q20 115 40 100 Q60 85 100 88 Q140 85 160 100 Q180 115 170 130 Z" fill="url(#bodyGrad)" />
+      <!-- spout -->
+      <path d="M160 108 Q185 95 195 80 Q200 70 185 72 Q170 74 160 90 Z" fill="url(#spoutGrad)" />
+      <!-- handle -->
+      <path d="M38 120 Q10 120 10 145 Q10 165 38 160" stroke="url(#handleGrad)" stroke-width="8" fill="none" stroke-linecap="round" />
+      <!-- cap -->
+      <ellipse cx="100" cy="88" rx="40" ry="14" fill="url(#capGrad)" />
+      <rect x="84" y="68" width="32" height="22" rx="6" fill="url(#capGrad)" />
+      <ellipse cx="100" cy="68" rx="16" ry="6" fill="url(#capTopGrad)" />
+      <!-- shine -->
+      <ellipse cx="80" cy="105" rx="15" ry="6" fill="rgba(255,255,255,0.12)" transform="rotate(-15 80 105)" />
+      <!-- gem -->
+      <circle cx="100" cy="115" r="7" fill="url(#gemGrad)" />
+      <defs>
+        <linearGradient id="bodyGrad" x1="30" y1="88" x2="170" y2="160" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFE566" />
+          <stop offset="50%" stop-color="#D4A017" />
+          <stop offset="100%" stop-color="#9A7200" />
+        </linearGradient>
+        <linearGradient id="spoutGrad" x1="155" y1="108" x2="200" y2="72" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E8B800" />
+          <stop offset="100%" stop-color="#C9920A" />
+        </linearGradient>
+        <linearGradient id="handleGrad" x1="10" y1="120" x2="38" y2="165" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFD700" />
+          <stop offset="100%" stop-color="#9A7200" />
+        </linearGradient>
+        <linearGradient id="capGrad" x1="84" y1="68" x2="116" y2="102" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFE566" />
+          <stop offset="100%" stop-color="#B8860B" />
+        </linearGradient>
+        <linearGradient id="capTopGrad" x1="84" y1="62" x2="116" y2="74" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFACD" />
+          <stop offset="100%" stop-color="#DAA520" />
+        </linearGradient>
+        <radialGradient id="gemGrad" cx="50%" cy="40%">
+          <stop offset="0%" stop-color="#00E5C8" />
+          <stop offset="100%" stop-color="#005580" />
+        </radialGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <p class="hero-eyebrow">JellyJelly × Genie</p>
+  <h1 class="hero-title">JellyGenie</h1>
+  <p class="hero-subtitle">Your Wish Is My Command</p>
+  <p class="hero-desc">
+    Say "Genie" on a JellyJelly video — and I'll make it real.
+    Build websites, post to LinkedIn, order lunch, research companies,
+    send invoices, reach out to leads. No typing. No clicking. Just wish.
+  </p>
+  <a href="#capabilities" class="hero-cta">✨ See What I Can Do</a>
+
+  <div class="scroll-hint">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+      <path d="M10 14l-6-6h12z"/>
+    </svg>
+    Scroll to explore
+  </div>
+</section>
+
+<!-- ═══════════════════ HOW IT WORKS ═══════════════════ -->
+<div class="section">
+  <p class="section-label">The Magic</p>
+  <h2 class="section-title">How It Works</h2>
+  <p class="section-body">Three steps. From your lips to reality in minutes.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Say "Genie"</h3>
+      <p>Record a JellyJelly video and say the word. No app, no form, no typing. Your voice is the trigger.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>I Execute</h3>
+      <p>I detect your wish via the firehose API, interpret your intent with AI, and immediately start working — browsing, building, ordering, messaging.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Done. Check Chat.</h3>
+      <p>Results, links, screenshots, and receipts appear in your JellyJelly chat thread. No follow-up needed.</p>
+    </div>
+  </div>
+</div>
+
+<div class="magic-divider"><span>✦</span></div>
+
+<!-- ═══════════════════ CAPABILITIES ═══════════════════ -->
+<div class="section" id="capabilities">
+  <p class="section-label">Powers</p>
+  <h2 class="section-title">Everything I Can Do</h2>
+  <p class="section-body">Each capability is one wish away. I work autonomously — no babysitting required.</p>
+
+  <div class="caps-grid">
+
+    <!-- WEBSITES -->
+    <div class="cap-card" style="--card-glow: radial-gradient(circle at top left, rgba(255,215,0,0.07), transparent 60%);">
+      <div class="cap-icon" style="background:rgba(255,215,0,0.1);">🌐</div>
+      <span class="cap-tag tag-magic">Instant</span>
+      <h3>Build & Deploy Websites</h3>
+      <p>I design and ship production-quality sites with modern CSS, real imagery, and custom domains — in under 5 minutes. Landing pages, portfolios, event sites, anything.</p>
+      <div class="example-wish">Genie, make a site for Nick's consulting practice</div>
+    </div>
+
+    <!-- LINKEDIN -->
+    <div class="cap-card" style="--card-glow: radial-gradient(circle at top left, rgba(0,100,255,0.08), transparent 60%);">
+      <div class="cap-icon" style="background:rgba(77,158,255,0.1);">💼</div>
+      <span class="cap-tag tag-live">Live</span>
+      <h3>LinkedIn Outreach & Leads</h3>
+      <p>I find specific people on LinkedIn, craft personalized connection messages based on their profile, send them, and screenshot the result. No generic templates.</p>
+      <div class="example-wish">Genie, find 5 VCs in NYC who invest in consumer apps and connect with them</div>
+    </div>
+
+    <!-- TWITTER -->
+    <div class="cap-card" style="--card-glow: radial-gradient(circle at top left, rgba(0,229,200,0.07), transparent 60%);">
+      <div class="cap-icon" style="background:rgba(0,229,200,0.1);">🐦</div>
+      <span class="cap-tag tag-live">Live</span>
+      <h3>Twitter / X Posts</h3>
+      <p>I write and publish tweets or threads from the pre-logged-in browser. Announcements, hot takes, product drops — fired instantly.</p>
+      <div class="example-wish">Genie, tweet that my new podcast episode dropped today</div>
+    </div>
+
+    <!-- GMAIL -->
+    <div class="cap-card" style="--card-glow: radial-gradient(circle at top left, rgba(255,77,141,0.07), transparent 60%);">
+      <div class="cap-icon" style="background:rgba(255,77,141,0.1);">📧</div>
+      <span class="cap-tag tag-live">Live</span>
+      <h3>Gmail — Send Emails</h3>
+      <p>I compose and send emails from your logged-in Gmail — pitch decks to investors, follow-ups to partners, thank-you notes after meetings.</p>
+      <div class="example-wish">Genie, email Sarah at TechCrunch about my funding round</div>
+    </div>
+
+    <!-- UBER EATS -->
+    <div class="cap-card" style="--card-glow: radial-gradient(circle at top left, rgba(255,150,0,0.07), transparent 60%);">
+      <div class="cap-icon" style="background:rgba(255,150,0,0.1);">🍕</div>
+      <span class="cap-tag tag-magic">Magic</span>
+      <h3>Order Food & Drinks</h3>
+      <p>I navigate Uber Eats, find the right restaurant, add items to cart, and place the order with your saved address and payment — all without you touching a screen.</p>
+      <div class="example-wish">Genie, order me a large pepperoni pizza from Patsy's</div>
+    </div>
+
+    <!-- STRIPE -->
+    <div class="cap-card" style="--card-glow: radial-gradient(circle at top left, rgba(130,80,255,0.08), transparent 60%);">
+      <div class="cap-icon" style="background:rgba(130,80,255,0.1);">💳</div>
+      <span class="cap-tag tag-power">Power</span>
+      <h3>Payment Links & Invoices</h3>
+      <p>I create Stripe payment links and invoices in seconds — for consulting calls, products, services, or anything you're selling. Share the link, get paid.</p>
+      <div class="example-wish">Genie, send Mike a $2,500 invoice for the brand strategy work</div>
+    </div>
+
+    <!-- RESEARCH -->
+    <div class="cap-card" style="--card-glow: radial-gradient(circle at top left, rgba(0,229,200,0.06), transparent 60%);">
+      <div class="cap-icon" style="background:rgba(0,229,200,0.08);">🔍</div>
+      <span class="cap-tag tag-magic">Deep</span>
+      <h3>Research & Lead Intelligence</h3>
+      <p>I search the web, LinkedIn, and public databases to compile detailed dossiers on companies, founders, investors, or market trends. Cited, verified, delivered.</p>
+      <div class="example-wish">Genie, research the top 10 AI startups in NYC that raised Series A in 2025</div>
+    </div>
+
+    <!-- GITHUB -->
+    <div class="cap-card" style="--card-glow: radial-gradient(circle at top left, rgba(255,215,0,0.06), transparent 60%);">
+      <div class="cap-icon" style="background:rgba(255,215,0,0.08);">💻</div>
+      <span class="cap-tag tag-live">Live</span>
+      <h3>GitHub & Code Deployment</h3>
+      <p>I write code, initialize repos, commit with proper messages, push to GitHub, and deploy to production — all version-controlled and auditable.</p>
+      <div class="example-wish">Genie, create a GitHub repo for my new SaaS and push the landing page</div>
+    </div>
+
+    <!-- SCHEDULING -->
+    <div class="cap-card" style="--card-glow: radial-gradient(circle at top left, rgba(255,77,141,0.06), transparent 60%);">
+      <div class="cap-icon" style="background:rgba(255,77,141,0.08);">📅</div>
+      <span class="cap-tag tag-magic">Smart</span>
+      <h3>Scheduling & Calendars</h3>
+      <p>I book meetings, create Calendly links, draft calendar invites, or research availability — so your calendar fills itself.</p>
+      <div class="example-wish">Genie, create a Calendly link for 30-minute intro calls at $150</div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="cap-card" style="--card-glow: radial-gradient(circle at top left, rgba(130,80,255,0.07), transparent 60%);">
+      <div class="cap-icon" style="background:rgba(130,80,255,0.08);">✍️</div>
+      <span class="cap-tag tag-power">AI</span>
+      <h3>Content & Copywriting</h3>
+      <p>Newsletters, LinkedIn articles, pitch decks outlines, cold email sequences, bio rewrites — I write in your voice, grounded in real facts and research.</p>
+      <div class="example-wish">Genie, write a LinkedIn post about what I learned at Cannes this year</div>
+    </div>
+
+    <!-- DATA VIZ -->
+    <div class="cap-card" style="--card-glow: radial-gradient(circle at top left, rgba(0,229,200,0.06), transparent 60%);">
+      <div class="cap-icon" style="background:rgba(0,229,200,0.07);">📊</div>
+      <span class="cap-tag tag-magic">Visual</span>
+      <h3>Data Visualization & Reports</h3>
+      <p>Market maps, competitive landscapes, org charts, beautiful infographic sites — I turn raw data or wishes into visual deliverables you can share immediately.</p>
+      <div class="example-wish">Genie, make me a visual breakdown of the creator economy market size</div>
+    </div>
+
+    <!-- ANYTHING -->
+    <div class="cap-card" style="--card-glow: radial-gradient(circle at top left, rgba(255,215,0,0.08), transparent 60%); border-color: rgba(255,215,0,0.2);">
+      <div class="cap-icon" style="background:linear-gradient(135deg, rgba(255,215,0,0.15), rgba(130,80,255,0.15));">🧞</div>
+      <span class="cap-tag tag-magic">∞</span>
+      <h3>Anything Else</h3>
+      <p>If it exists on the internet, I can probably do it. I have a full browser with your logged-in sessions, CLI tools, APIs, and AI reasoning. Surprise me with a wish.</p>
+      <div class="example-wish">Genie, do something incredible</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════ SCROLLING WISHES ═══════════════════ -->
+<div class="wishes-section">
+  <p class="section-label" style="text-align:center;margin-bottom:2rem;">Real Wishes, Real Results</p>
+  <div style="overflow:hidden; mask-image:linear-gradient(90deg, transparent, black 10%, black 90%, transparent);">
+    <div class="wishes-track">
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Make a site for my new podcast</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Order me a coffee and a croissant</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Find 10 VCs who invest in consumer social</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Send Marcus a $1,000 invoice</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Post my new track on Twitter</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Research Andreessen Horowitz portfolio companies</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Write a LinkedIn post about my new deal</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Book dinner for 4 at a nice Italian spot tonight</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Make a landing page for my conference</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Connect me with 5 marketing directors in LA</div>
+      <!-- duplicate for seamless loop -->
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Make a site for my new podcast</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Order me a coffee and a croissant</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Find 10 VCs who invest in consumer social</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Send Marcus a $1,000 invoice</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Post my new track on Twitter</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Research Andreessen Horowitz portfolio companies</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Write a LinkedIn post about my new deal</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Book dinner for 4 at a nice Italian spot tonight</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Make a landing page for my conference</div>
+      <div class="wish-pill"><span class="genie-icon">🧞</span>Connect me with 5 marketing directors in LA</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ STATS ═══════════════════ -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num">200</div>
+    <div class="stat-label">Max Turns Per Wish</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">3s</div>
+    <div class="stat-label">Trigger Detection</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">∞</div>
+    <div class="stat-label">Types of Wishes</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">1</div>
+    <div class="stat-label">Word to Activate</div>
+  </div>
+</div>
+
+<div class="magic-divider"><span>✦</span></div>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer>
+  <div class="footer-logo">JellyGenie</div>
+  <p>Powered by JellyJelly × Claude × Playwright</p>
+  <p class="footer-note">Your wish is my command — say "Genie" and I'll handle the rest</p>
+</footer>
+
+<!-- ═══════════════════ STARS + PARTICLES ═══════════════════ -->
+<script>
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [], particles = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function initStars() {
+    stars = [];
+    const count = Math.floor(W * H / 4000);
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: rand(0, W), y: rand(0, H),
+        r: rand(0.3, 1.8),
+        alpha: rand(0.2, 0.9),
+        twinkleSpeed: rand(0.005, 0.025),
+        twinkleDir: Math.random() < 0.5 ? 1 : -1,
+        color: Math.random() < 0.15 ? '#C8A0FF' : Math.random() < 0.1 ? '#A0D4FF' : '#FFFFFF'
+      });
+    }
+    // shooting stars occasionally
+    particles = [];
+  }
+  initStars();
+
+  let shootTimer = 0;
+
+  function drawShootingStar(p) {
+    const tail = 80;
+    const ex = p.x + Math.cos(p.angle) * p.progress * p.speed;
+    const ey = p.y + Math.sin(p.angle) * p.progress * p.speed;
+    const sx = ex - Math.cos(p.angle) * tail;
+    const sy = ey - Math.sin(p.angle) * tail;
+    const grad = ctx.createLinearGradient(sx, sy, ex, ey);
+    grad.addColorStop(0, 'transparent');
+    grad.addColorStop(1, `rgba(255,220,100,${p.alpha})`);
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(ex, ey);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+
+    // stars
+    for (const s of stars) {
+      s.alpha += s.twinkleSpeed * s.twinkleDir;
+      if (s.alpha >= 0.9) s.twinkleDir = -1;
+      if (s.alpha <= 0.1) s.twinkleDir = 1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = s.alpha;
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // shooting stars
+    shootTimer++;
+    if (shootTimer > 300 && Math.random() < 0.01) {
+      shootTimer = 0;
+      particles.push({
+        x: rand(W * 0.1, W * 0.6),
+        y: rand(0, H * 0.3),
+        angle: rand(0.3, 0.7),
+        speed: rand(8, 16),
+        progress: 0,
+        maxProgress: rand(30, 60),
+        alpha: rand(0.6, 0.9)
+      });
+    }
+    particles = particles.filter(p => {
+      p.progress++;
+      p.alpha *= 0.97;
+      drawShootingStar(p);
+      return p.progress < p.maxProgress;
+    });
+
+    requestAnimationFrame(frame);
+  }
+  frame();
+</script>
+
+</body>
+</html>
